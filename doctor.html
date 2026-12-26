@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TeleCare — Doctor Dashboard</title>
+  <link rel="stylesheet" href="doctor.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">TeleCare — Doctor Dashboard</div>
+    <div class="top-actions">
+      <input id="search" placeholder="Search patients..." aria-label="Search patients">
+      <button id="logout">Logout</button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <aside class="patients-card card">
+      <h3>Patients</h3>
+      <ul id="patientList" class="patient-list"></ul>
+    </aside>
+
+    <section class="appointments-card card">
+      <h3>Appointment Details</h3>
+      <div id="appointmentDetails" class="appointment-details">
+        <p class="muted">Select a patient to view appointments.</p>
+      </div>
+      <h4>Upcoming</h4>
+      <ul id="appointments" class="appointments"></ul>
+    </section>
+
+    <aside class="right-col">
+      <div class="prescription-card card">
+        <h3>Prescription</h3>
+        <div id="prescriptionsArea" class="prescriptions-area">
+          <p class="muted">Select a patient to view or add prescriptions.</p>
+        </div>
+        <textarea id="prescriptionText" placeholder="Write prescription here..."></textarea>
+        <button id="savePrescription">Save Prescription</button>
+      </div>
+
+      <div class="profile-card card">
+        <h3>Profile</h3>
+        <div class="profile-info">
+          <p><strong id="docName">Dr. A. Kumar</strong></p>
+          <p id="docSpecialty">General Physician</p>
+          <p id="docContact">dr.kumar@telecare.com</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="doctor.js"></script>
+</body>
+</html>

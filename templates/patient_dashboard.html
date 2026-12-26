@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}TeleCare — Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar" aria-label="Patient dashboard sections">
+        <div class="sidebar-heading">
+            <p class="eyebrow">Patient portal</p>
+            <strong>My care</strong>
+        </div>
+        <nav class="dashboard-section-nav">
+            <a href="#patientOverview">Overview</a>
+            <a href="#assistantSection">AI companion</a>
+            <a href="#appointmentSection">Book appointment</a>
+            <a href="#appointmentsSection">Appointments</a>
+            <a href="#prescriptionsSection">Prescriptions</a>
+        </nav>
+        <p class="sidebar-note">Your profile and care details are shown only in your signed-in session.</p>
+    </aside>
+
+    <div class="dashboard-main">
+        <header class="dashboard-page-heading">
+            <div>
+                <p class="eyebrow">Your health, at a glance</p>
+                <h1 data-i18n="patientDashboard">Patient Dashboard</h1>
+                <p>Manage your appointments and see the care information currently available to you.</p>
+            </div>
+            <a class="btn btn-primary" href="#appointmentSection">Book an appointment</a>
+        </header>
+
+        <section class="profile-card-container" id="patientOverview" aria-labelledby="profileName">
+            <div class="profile-card-header">
+                <span class="profile-avatar" aria-hidden="true">TC</span>
+                <div class="profile-header-text">
+                    <h2 id="profileName">Loading profile...</h2>
+                    <p id="profileRole">Patient account</p>
+                    <p id="profileStatus" class="profile-status" role="status"></p>
+                </div>
+            </div>
+            <div class="profile-details-grid">
+                <div class="profile-detail-item">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value" id="profileEmail">Loading...</span>
+                </div>
+                <div class="profile-detail-item">
+                    <span class="detail-label">Phone</span>
+                    <span class="detail-value" id="profilePhone">Loading...</span>
+                </div>
+                <div class="profile-detail-item">
+                    <span class="detail-label">Age</span>
+                    <span class="detail-value" id="profileAge">Loading...</span>
+                </div>
+                <div class="profile-detail-item">
+                    <span class="detail-label">Gender</span>
+                    <span class="detail-value" id="profileGender">Loading...</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard-grid patient-dashboard-grid">
+            <section class="card dashboard-card dashboard-card-wide" id="assistantSection" aria-labelledby="assistantTitle">
+                <div class="dashboard-card-heading">
+                    <div>
+                        <p class="eyebrow">General information, not diagnosis</p>
+                        <h2 id="assistantTitle">AI health companion</h2>
+                    </div>
+                </div>
+                <div class="chat-workspace">
+                    <aside class="chat-history-panel" aria-label="Conversation history">
+                        <div class="chat-history-heading">
+                            <div>
+                                <p class="eyebrow">History</p>
+                                <h3>Recent conversations</h3>
+                            </div>
+                            <span class="chat-history-state">Opt-in</span>
+                        </div>
+                        <label class="chat-history-search-label" for="chatHistorySearch">Search saved conversations</label>
+                        <input type="search" class="chat-history-search" id="chatHistorySearch"
+                               maxlength="80" placeholder="Search by title">
+                        <div class="chat-conversation-list" id="chatConversationList" aria-live="polite"></div>
+                        <div class="chat-history-empty" id="chatHistoryEmpty" role="status">
+                            <strong>No saved conversations</strong>
+                            <p>Save a conversation only if you choose to keep it in your TeleCare account.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary chat-new-conversation"
+                                id="clearChatButton" title="Start a new temporary conversation">
+                            New conversation
+                        </button>
+                        <p class="chat-history-limitation">Saved chats are private to your patient account. You can rename or delete them; they are retained until you delete them.</p>
+                    </aside>
+
+                    <div class="chat-conversation-panel">
+                        <div class="chat-conversation-toolbar">
+                            <div class="chat-session-heading">
+                                <p class="eyebrow">Current conversation</p>
+                                <span class="chat-session-state" id="chatSessionState">Not saved</span>
+                            </div>
+                            <div class="chat-conversation-actions">
+                                <button type="button" class="btn btn-secondary" id="saveConversationButton">
+                                    Save this conversation
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-voice"
+                                        onclick="startVoiceAssistant()"
+                                        title="Uses browser speech recognition when supported">
+                                    Voice input
+                                </button>
+                            </div>
+                        </div>
+                        <p id="chatSaveStatus" class="chat-save-status" role="status"></p>
+                        <div class="chatbot-inline-container">
+                            <div class="chatbot-inline-box">
+                                <div class="chatbot-inline-messages" id="chatbotMessages" aria-live="polite" aria-label="Chat history">
+                                    <div class="message bot-message" data-i18n="greetingMessage"><span class="chat-message-content">Hello! How can I assist you today?</span></div>
+                                </div>
+                                <p class="chatbot-sources-note"><strong>Medicine questions:</strong> Approved reference links are attached when available. Other AI replies are general information, not diagnosis or treatment.</p>
+                                <p class="chatbot-privacy-note" id="chatPrivacyNote">Privacy &amp; safety: TeleCare offers general health information, not diagnosis or treatment. Please avoid sharing your name or contact details.</p>
+                                <p class="prototype-note">Voice input depends on browser support; text chat remains available. Streaming, read-aloud, copy, and regenerate controls are not available yet.</p>
+                                <p id="chatbotStatus" class="chatbot-status" role="status"></p>
+                                <div class="chatbot-suggestions" aria-label="Suggested questions">
+                                    <button type="button" data-chat-suggestion="I have had a fever for three days">Fever for three days</button>
+                                    <button type="button" data-chat-suggestion="Naku cold undhi">Naku cold undhi</button>
+                                    <button type="button" data-chat-suggestion="I have a headache and cough">Headache and cough</button>
+                                </div>
+                                <div class="chatbot-inline-input-area">
+                                    <input type="text" id="chatbotInput" class="chatbot-inline-input" maxlength="1200"
+                                           placeholder="Type your message..." data-i18n-placeholder="chatbotPlaceholder"
+                                           aria-label="Message">
+                                    <button type="button" onclick="sendChatMessage()" class="chatbot-inline-send"
+                                            id="chatbotSend" data-i18n="send">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-consent-backdrop" id="chatConsentDialog" hidden>
+                    <section class="chat-consent-dialog" role="dialog" aria-modal="true"
+                             aria-labelledby="chatConsentTitle" aria-describedby="chatConsentDescription">
+                        <p class="eyebrow">Your choice</p>
+                        <h3 id="chatConsentTitle">Save this conversation?</h3>
+                        <p id="chatConsentDescription">Messages may include sensitive health information and are sent to Gemini to generate replies. If saved, this conversation is stored in your TeleCare account, used only to restore this chat context, and kept until you delete it. It is not added to your medical records or combined with your profile or appointments.</p>
+                        <label class="chat-consent-check">
+                            <input type="checkbox" id="chatConsentCheckbox">
+                            <span>I choose to save this conversation and its messages.</span>
+                        </label>
+                        <div class="chat-consent-actions">
+                            <button type="button" class="btn btn-secondary" id="cancelChatConsent">Keep page-only</button>
+                            <button type="button" class="btn btn-primary" id="confirmSaveChat" disabled>Save conversation</button>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="card dashboard-card" id="appointmentSection" aria-labelledby="bookingTitle">
+                <p class="eyebrow">Doctor-published times only</p>
+                <h2 id="bookingTitle" data-i18n="bookAppointment">Book Appointment</h2>
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label for="doctorSelect" data-i18n="selectDoctor">Select Doctor</label>
+                        <select id="doctorSelect" required>
+                            <option value="" data-i18n="chooseDoctor">Choose a doctor...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="appointmentDate" data-i18n="dateTime">Date & Time</label>
+                        <select id="appointmentDate" required disabled>
+                            <option value="">Select a doctor first</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reason" data-i18n="reasonVisit">Reason for Visit</label>
+                        <textarea id="reason" placeholder="Describe your symptoms or reason for visit"
+                                  data-i18n-placeholder="reasonPlaceholder"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="bookAppointment">Book Appointment</button>
+                    <div id="appointmentMessage" role="status"></div>
+                </form>
+            </section>
+
+            <section class="card dashboard-card" id="appointmentsSection" aria-labelledby="appointmentsTitle">
+                <p class="eyebrow">Your saved bookings</p>
+                <h2 id="appointmentsTitle" data-i18n="yourAppointments">Your Appointments</h2>
+                <div id="appointmentsList" class="appointments-list" aria-live="polite">
+                    <p class="muted" data-i18n="loadingText">Loading...</p>
+                </div>
+            </section>
+
+            <section class="card dashboard-card" id="prescriptionsSection" aria-labelledby="prescriptionsTitle">
+                <p class="eyebrow">Attached to your care</p>
+                <h2 id="prescriptionsTitle" data-i18n="prescriptions">Prescriptions</h2>
+                <div id="prescriptionsList" class="prescriptions-list" aria-live="polite">
+                    <p class="muted" data-i18n="loadingText">Loading...</p>
+                </div>
+            </section>
+
+            <section class="care-status-card dashboard-card-wide" aria-labelledby="patientCareStatusTitle">
+                <p class="eyebrow">Not available in this installation</p>
+                <h2 id="patientCareStatusTitle">Follow-ups and referrals</h2>
+                <p>Follow-up reminders, referral status and ASHA coordination are not yet connected to saved records. No completion status is being shown.</p>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    // Load profile details
+    try {
+        const profileRes = await fetch('{{ url_for("get_profile") }}');
+        const profile = await profileRes.json();
+        if (!profileRes.ok || profile.error) {
+            throw new Error(profile.error || 'Profile details are unavailable.');
+        }
+        document.getElementById('profileName').textContent = profile.name || 'Patient';
+        document.getElementById('profileEmail').textContent = profile.email || 'Not provided';
+        document.getElementById('profilePhone').textContent = profile.phone || 'Not provided';
+        document.getElementById('profileAge').textContent = profile.age || 'Not provided';
+        document.getElementById('profileGender').textContent = profile.gender || 'Not provided';
+    } catch (error) {
+        document.getElementById('profileName').textContent = 'Profile unavailable';
+        document.getElementById('profileEmail').textContent = 'Unavailable';
+        document.getElementById('profilePhone').textContent = 'Unavailable';
+        document.getElementById('profileAge').textContent = 'Unavailable';
+        document.getElementById('profileGender').textContent = 'Unavailable';
+        document.getElementById('profileStatus').textContent = error.message || 'Could not load profile details.';
+    }
+
+    const doctorSelect = document.getElementById('doctorSelect');
+
+    // Load doctors
+    const doctorsRes = await fetch('{{ url_for("get_doctors") }}');
+    const doctors = await doctorsRes.json();
+    doctors.forEach(doc => {
+        const option = document.createElement('option');
+        option.value = doc.id;
+        option.textContent = `${doc.name} - ${doc.specialty || 'Not specified'}`;
+        doctorSelect.appendChild(option);
+    });
+
+    const appointmentDate = document.getElementById('appointmentDate');
+    doctorSelect.addEventListener('change', async () => {
+        appointmentDate.disabled = true;
+        appointmentDate.innerHTML = '<option value="">Loading available slots...</option>';
+        if (!doctorSelect.value) {
+            appointmentDate.innerHTML = '<option value="">Select a doctor first</option>';
+            return;
+        }
+        try {
+            const slotsRes = await fetch(`/api/doctors/${encodeURIComponent(doctorSelect.value)}/availability`);
+            const slots = await slotsRes.json();
+            appointmentDate.innerHTML = '';
+            if (!slotsRes.ok || slots.length === 0) {
+                appointmentDate.innerHTML = '<option value="">No published slots available</option>';
+                return;
+            }
+            appointmentDate.appendChild(new Option('Choose an available slot...', ''));
+            slots.forEach(slot => appointmentDate.appendChild(
+                new Option(new Date(slot.appointment_date).toLocaleString(), slot.appointment_date)
+            ));
+            appointmentDate.disabled = false;
+        } catch (error) {
+            appointmentDate.innerHTML = '<option value="">Could not load available slots</option>';
+        }
+    });
+
+    // Load appointments
+    const apptRes = await fetch('{{ url_for("manage_appointments") }}');
+    const appointments = await apptRes.json();
+    const appointmentsList = document.getElementById('appointmentsList');
+    if (appointments.length === 0) {
+        appointmentsList.innerHTML = `<p class="muted" data-i18n="noAppointments">${t('noAppointments')}</p>`;
+    } else {
+        appointmentsList.innerHTML = appointments.map(a => `
+            <div class="appointment-item">
+                <p><strong>Appointment #${a.id}</strong></p>
+                <p><strong>${a.doctor_name}</strong> - ${a.specialty}</p>
+                <p>${a.appointment_date}</p>
+                <p class="muted">${a.reason}</p>
+            </div>
+        `).join('');
+    }
+
+    // Load prescriptions
+    const prescRes = await fetch('{{ url_for("manage_prescriptions") }}');
+    const prescriptions = await prescRes.json();
+    const prescriptionsList = document.getElementById('prescriptionsList');
+    if (prescriptions.length === 0) {
+        prescriptionsList.innerHTML = `<p class="muted" data-i18n="noPrescriptions">${t('noPrescriptions')}</p>`;
+    } else {
+        prescriptionsList.innerHTML = prescriptions.map(p => `
+            <div class="prescription-item">
+                <p><strong>${p.doctor_name}</strong></p>
+                <p>${p.prescription_text}</p>
+                <p class="muted">${p.created_at}</p>
+            </div>
+        `).join('');
+    }
+
+    // Book appointment
+    document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+        const msgEl = document.getElementById('appointmentMessage');
+        submitButton.disabled = true;
+        const data = {
+            doctor_id: document.getElementById('doctorSelect').value,
+            appointment_date: document.getElementById('appointmentDate').value,
+            reason: document.getElementById('reason').value
+        };
+
+        try {
+            const res = await fetch('{{ url_for("manage_appointments") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (!res.ok || !result.success) {
+                throw new Error(result.error || 'Appointment could not be booked.');
+            }
+            msgEl.textContent = `Appointment #${result.appointment_id} booked successfully.`;
+            msgEl.className = 'success';
+            const emptyMessage = appointmentsList.querySelector('.muted');
+            if (emptyMessage) appointmentsList.replaceChildren();
+            const appointment = document.createElement('div');
+            appointment.className = 'appointment-item';
+            const doctor = doctors.find(item => String(item.id) === String(data.doctor_id));
+            const id = document.createElement('p');
+            id.textContent = `Appointment #${result.appointment_id}`;
+            const name = document.createElement('p');
+            name.textContent = `${doctor ? doctor.name : 'Doctor'} - ${doctor ? doctor.specialty : ''}`;
+            const date = document.createElement('p');
+            date.textContent = data.appointment_date;
+            appointment.append(id, name, date);
+            appointmentsList.prepend(appointment);
+            document.getElementById('appointmentForm').reset();
+            appointmentDate.disabled = true;
+            appointmentDate.innerHTML = '<option value="">Select a doctor first</option>';
+        } catch (error) {
+            msgEl.textContent = error.message || 'Appointment could not be booked.';
+            msgEl.className = 'error';
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

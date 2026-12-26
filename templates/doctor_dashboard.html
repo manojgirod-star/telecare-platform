@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block title %}TeleCare — Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar" aria-label="Doctor dashboard sections">
+        <div class="sidebar-heading">
+            <p class="eyebrow">Doctor portal</p>
+            <strong>Clinical workspace</strong>
+        </div>
+        <nav class="dashboard-section-nav">
+            <a href="#doctorOverview">Overview</a>
+            <a href="#doctorAvailability">Availability</a>
+            <a href="#doctorAppointments">Appointments</a>
+            <a href="#prescriptionComposer">Prescriptions</a>
+        </nav>
+        <p class="sidebar-note">Patient details shown here are limited to appointments assigned to your account.</p>
+    </aside>
+
+    <div class="dashboard-main">
+        <header class="dashboard-page-heading">
+            <div>
+                <p class="eyebrow">Your clinical workspace</p>
+                <h1 data-i18n="doctorDashboard">Doctor Dashboard</h1>
+                <p>Manage appointment availability and care linked to your existing bookings.</p>
+            </div>
+        </header>
+
+        <section class="profile-card-container doctor-profile" id="doctorOverview" aria-labelledby="doctorProfileName">
+            <div class="profile-card-header">
+                <span class="profile-avatar" aria-hidden="true">TC</span>
+                <div class="profile-header-text">
+                    <p class="eyebrow">Signed-in doctor</p>
+                    <h2 id="doctorProfileName">Loading profile...</h2>
+                    <p id="doctorProfileSpecialty">Loading specialty...</p>
+                    <p id="doctorProfileStatus" class="profile-status" role="status"></p>
+                </div>
+            </div>
+            <div class="profile-details-grid">
+                <div class="profile-detail-item">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value" id="doctorProfileEmail">Loading...</span>
+                </div>
+                <div class="profile-detail-item">
+                    <span class="detail-label">Phone</span>
+                    <span class="detail-value" id="doctorProfilePhone">Loading...</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card availability-card dashboard-card" id="doctorAvailability" aria-labelledby="availabilityTitle">
+            <div class="dashboard-card-heading">
+                <div>
+                    <p class="eyebrow">Patient booking availability</p>
+                    <h2 id="availabilityTitle">Manage available appointment times</h2>
+                </div>
+            </div>
+            <form id="availabilityForm" class="availability-form">
+                <label for="availabilityDate">Publish a date and time</label>
+                <input id="availabilityDate" type="datetime-local" required>
+                <button type="submit" class="btn btn-primary">Add available time</button>
+            </form>
+            <p id="availabilityMessage" role="status"></p>
+            <div id="availabilityList" class="availability-list" aria-live="polite">
+                <p class="muted">Loading availability...</p>
+            </div>
+        </section>
+
+        <div class="dashboard-grid doctor-dashboard-grid">
+            <section class="card dashboard-card" id="doctorAppointments" aria-labelledby="doctorAppointmentsTitle">
+                <p class="eyebrow">Assigned to your account</p>
+                <h2 id="doctorAppointmentsTitle" data-i18n="yourAppointments">Your Appointments</h2>
+                <div id="appointmentsList" class="appointments-list" aria-live="polite">
+                    <p class="muted" data-i18n="loadingText">Loading...</p>
+                </div>
+            </section>
+
+            <section class="card dashboard-card" id="prescriptionComposer" aria-labelledby="addPrescriptionTitle">
+                <p class="eyebrow">Existing appointment required</p>
+                <h2 id="addPrescriptionTitle" data-i18n="addPrescription">Add Prescription</h2>
+                <form id="prescriptionForm">
+                    <div class="form-group">
+                        <label for="appointmentSelect" data-i18n="selectAppointment">Select Appointment</label>
+                        <select id="appointmentSelect" required>
+                            <option value="" data-i18n="chooseAppointment">Choose an appointment...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prescriptionText" data-i18n="prescription">Prescription</label>
+                        <textarea id="prescriptionText" placeholder="Write prescription details..."
+                                  data-i18n-placeholder="prescriptionPlaceholder" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-i18n="savePrescription">Save Prescription</button>
+                    <div id="prescriptionMessage" role="status"></div>
+                </form>
+            </section>
+
+            <section class="card dashboard-card" id="doctorPrescriptions" aria-labelledby="patientPrescriptionsTitle">
+                <p class="eyebrow">Saved records</p>
+                <h2 id="patientPrescriptionsTitle" data-i18n="patientPrescriptions">Patient Prescriptions</h2>
+                <div id="prescriptionsList" class="prescriptions-list" aria-live="polite">
+                    <p class="muted" data-i18n="loadingText">Loading...</p>
+                </div>
+            </section>
+
+            <section class="care-status-card dashboard-card" aria-labelledby="doctorCareStatusTitle">
+                <p class="eyebrow">Not available in this installation</p>
+                <h2 id="doctorCareStatusTitle">Consultation follow-ups</h2>
+                <p>Follow-up reminders and consultation notes are not connected to saved records. Prescriptions are available only for existing appointments.</p>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    let appointments = [];
+    const loadedAppointmentIds = new Set();
+    const appointmentsList = document.getElementById('appointmentsList');
+    const appointmentSelect = document.getElementById('appointmentSelect');
+    const availabilityDate = document.getElementById('availabilityDate');
+    const availabilityList = document.getElementById('availabilityList');
+    availabilityDate.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+        .toISOString().slice(0, 16);
+
+    try {
+        const response = await fetch('{{ url_for("get_profile") }}');
+        const profile = await response.json();
+        if (!response.ok || profile.error) {
+            throw new Error(profile.error || 'Profile details are unavailable.');
+        }
+        document.getElementById('doctorProfileName').textContent = profile.name || 'Doctor';
+        document.getElementById('doctorProfileSpecialty').textContent = profile.specialty || 'Specialty not listed';
+        document.getElementById('doctorProfileEmail').textContent = profile.email || 'Not provided';
+        document.getElementById('doctorProfilePhone').textContent = profile.phone || 'Not provided';
+    } catch (error) {
+        document.getElementById('doctorProfileName').textContent = 'Profile unavailable';
+        document.getElementById('doctorProfileSpecialty').textContent = 'Unavailable';
+        document.getElementById('doctorProfileEmail').textContent = 'Unavailable';
+        document.getElementById('doctorProfilePhone').textContent = 'Unavailable';
+        document.getElementById('doctorProfileStatus').textContent =
+            error.message || 'Could not load profile details.';
+    }
+
+    async function loadAvailability() {
+        try {
+            const response = await fetch('{{ url_for("manage_doctor_availability") }}');
+            const slots = await response.json();
+            availabilityList.replaceChildren();
+            if (!response.ok) {
+                availabilityList.textContent = slots.error || 'Could not load availability.';
+                return;
+            }
+            if (!slots.length) {
+                availabilityList.textContent = 'No future appointment times published.';
+                return;
+            }
+            slots.forEach(slot => {
+                const row = document.createElement('div');
+                row.className = 'availability-item';
+                const label = document.createElement('span');
+                label.textContent = new Date(slot.appointment_date).toLocaleString();
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'availability-remove';
+                remove.textContent = 'Remove';
+                remove.addEventListener('click', async () => {
+                    try {
+                        const result = await fetch(`/api/doctor/availability/${slot.id}`, {method: 'DELETE'});
+                        const outcome = await result.json();
+                        if (!result.ok) throw new Error(outcome.error || 'Could not remove this time.');
+                        await loadAvailability();
+                    } catch (error) {
+                        document.getElementById('availabilityMessage').textContent = error.message;
+                        document.getElementById('availabilityMessage').className = 'error';
+                    }
+                });
+                row.append(label, remove);
+                availabilityList.appendChild(row);
+            });
+        } catch (error) {
+            availabilityList.textContent = 'Could not load availability. Please retry.';
+        }
+    }
+
+    document.getElementById('availabilityForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const message = document.getElementById('availabilityMessage');
+        try {
+            const response = await fetch('{{ url_for("manage_doctor_availability") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({appointment_date: availabilityDate.value})
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Could not publish that time.');
+            message.textContent = 'Available time published.';
+            message.className = 'success';
+            availabilityDate.value = '';
+            await loadAvailability();
+        } catch (error) {
+            message.textContent = error.message || 'Could not publish that time.';
+            message.className = 'error';
+        }
+    });
+    await loadAvailability();
+
+    function showToastNotification(message) {
+        let container = document.getElementById('toastContainer');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toastContainer';
+            container.style.position = 'fixed';
+            container.style.top = '80px';
+            container.style.right = '20px';
+            container.style.zIndex = '99999';
+            container.style.display = 'flex';
+            container.style.flexDirection = 'column';
+            container.style.gap = '10px';
+            document.body.appendChild(container);
+        }
+        
+        const toast = document.createElement('div');
+        toast.style.background = 'linear-gradient(135deg, #0d6efd, #00c6ff)';
+        toast.style.color = 'white';
+        toast.style.padding = '1rem 1.5rem';
+        toast.style.borderRadius = '10px';
+        toast.style.boxShadow = '0 10px 25px rgba(13, 110, 253, 0.25)';
+        toast.style.fontWeight = '600';
+        toast.style.fontSize = '0.95rem';
+        toast.style.minWidth = '300px';
+        toast.style.transition = 'all 0.3s ease';
+        toast.style.transform = 'translateX(120%)';
+        toast.style.opacity = '0';
+        toast.style.display = 'flex';
+        toast.style.alignItems = 'center';
+        toast.style.gap = '0.75rem';
+        toast.innerHTML = `<span>🔔</span> <div>${message}</div>`;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.transform = 'translateX(0)';
+            toast.style.opacity = '1';
+        }, 10);
+        
+        setTimeout(() => {
+            toast.style.transform = 'translateX(120%)';
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+
+    function speakTTS(text) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    async function loadAppointments(isInitial = false) {
+        try {
+            const apptRes = await fetch('{{ url_for("manage_appointments") }}');
+            appointments = await apptRes.json();
+            
+            if (appointments.length === 0) {
+                appointmentsList.innerHTML = `<p class="muted" data-i18n="noAppointments">${t('noAppointments')}</p>`;
+                appointmentSelect.innerHTML = `<option value="">Choose an appointment...</option>`;
+                return;
+            }
+
+            // Check for new appointments
+            let newAppointmentFound = false;
+            let lastNewPatient = "";
+            appointments.forEach(a => {
+                if (!loadedAppointmentIds.has(a.id)) {
+                    loadedAppointmentIds.add(a.id);
+                    if (!isInitial) {
+                        newAppointmentFound = true;
+                        lastNewPatient = a.patient_name;
+                    }
+                }
+            });
+
+            if (newAppointmentFound) {
+                showToastNotification(`New appointment booked by ${lastNewPatient}!`);
+                speakTTS(`New appointment booked by ${lastNewPatient}`);
+            }
+
+            // Render list with full patient details
+            appointmentsList.innerHTML = appointments.map(a => `
+                <div class="appointment-item" style="border-left: 4px solid var(--primary); padding: 1rem; margin-bottom: 0.75rem; background: var(--light); border-radius: 8px;">
+                    <p style="margin: 0 0 0.5rem; font-size: 1.1rem;"><strong>👤 ${a.patient_name}</strong></p>
+                    <p style="margin: 0 0 0.25rem; font-size: 0.95rem; color: var(--dark);">📅 <strong>Date:</strong> ${a.appointment_date}</p>
+                    <p style="margin: 0 0 0.25rem; font-size: 0.95rem; color: var(--dark);">📝 <strong>Reason:</strong> ${a.reason || 'N/A'}</p>
+                    <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed #ccc; font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                        <span>🎂 Age: ${a.age || 'N/A'}</span>
+                        <span>⚥ Gender: ${a.gender || 'N/A'}</span>
+                        <span>📞 Phone: ${a.phone || 'N/A'}</span>
+                        <span>📧 Email: ${a.email || 'N/A'}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // Repopulate appointment select preserving selection
+            const currentSelected = appointmentSelect.value;
+            appointmentSelect.innerHTML = `<option value="">Choose an appointment...</option>`;
+            appointments.forEach(a => {
+                const option = document.createElement('option');
+                option.value = a.id;
+                option.textContent = `${a.patient_name} - ${a.appointment_date}`;
+                appointmentSelect.appendChild(option);
+            });
+            if (currentSelected) {
+                appointmentSelect.value = currentSelected;
+            }
+        } catch (error) {
+            console.error("Error loading appointments:", error);
+        }
+    }
+
+    // Initial load
+    await loadAppointments(true);
+
+    // Set polling every 5 seconds
+    setInterval(() => loadAppointments(false), 5000);
+
+    // Load prescriptions
+    const prescRes = await fetch('{{ url_for("manage_prescriptions") }}');
+    const prescriptions = await prescRes.json();
+    const prescriptionsList = document.getElementById('prescriptionsList');
+    if (prescriptions.length === 0) {
+        prescriptionsList.innerHTML = `<p class="muted" data-i18n="noPrescriptions">${t('noPrescriptions')}</p>`;
+    } else {
+        prescriptionsList.innerHTML = prescriptions.map(p => `
+            <div class="prescription-item">
+                <p><strong>${p.patient_name}</strong></p>
+                <p>${p.prescription_text}</p>
+                <p class="muted">${p.created_at}</p>
+            </div>
+        `).join('');
+    }
+
+    // Save prescription
+    document.getElementById('prescriptionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const appointmentId = document.getElementById('appointmentSelect').value;
+        const appt = appointments.find(a => a.id == appointmentId);
+
+        const data = {
+            appointment_id: appointmentId,
+            patient_id: appt ? appt.patient_id : null,
+            prescription_text: document.getElementById('prescriptionText').value
+        };
+
+        const res = await fetch('{{ url_for("manage_prescriptions") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        const msgEl = document.getElementById('prescriptionMessage');
+        if (result.success) {
+            msgEl.innerHTML = '<p class="success">Prescription saved successfully!</p>';
+            location.reload();
+        }
+    });
+});
+</script>
+{% endblock %}

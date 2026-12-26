@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Library Administration — TeleCare{% endblock %}
+
+{% block content %}
+<section class="card medical-admin-login">
+    <p class="eyebrow">Authorized reviewers only</p>
+    <h1>Medical library administration</h1>
+    <p>Administrator accounts are provisioned from the server command line.</p>
+    {% if error %}
+    <p class="medicine-admin-error" role="alert">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('medicine.admin_login') }}" class="medical-admin-login-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="adminEmail">Email</label>
+        <input id="adminEmail" name="email" type="email" maxlength="254" autocomplete="username" required>
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+</section>
+{% endblock %}

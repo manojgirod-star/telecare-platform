@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Medicine Information Library — TeleCare{% endblock %}
+
+{% block content %}
+<section class="medicine-library-page">
+    <header class="page-heading">
+        <p class="eyebrow">Reviewed educational references</p>
+        <h1>Medicine information library</h1>
+        <p>Search source-linked medicine and condition summaries. This library is a limited, expanding reference—not a prescribing tool or a substitute for clinical advice.</p>
+    </header>
+
+    <aside class="medicine-safety-notice" role="note">
+        <strong>For education only.</strong>
+        Do not start, stop, or change a medicine, or use this information to choose treatment or a dose.
+        Ask a qualified doctor or pharmacist about your own care. Information and brand availability can vary by country.
+    </aside>
+
+    <section class="card medicine-search-card" aria-labelledby="medicineSearchTitle">
+        <h2 id="medicineSearchTitle">Search reviewed information</h2>
+        <form id="medicineSearchForm" class="medicine-search-form">
+            <label>
+                Search
+                <input id="medicineSearchInput" type="search" maxlength="120"
+                       placeholder="Try metformin, fever, or common cold">
+            </label>
+            <label>
+                Information type
+                <select id="medicineTypeFilter">
+                    <option value="">All information</option>
+                    <option value="medicine">Medicines</option>
+                    <option value="condition">Conditions</option>
+                </select>
+            </label>
+            <label>
+                Category
+                <select id="medicineCategoryFilter">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.slug }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <p id="medicineSearchStatus" class="medicine-status" role="status" aria-live="polite"></p>
+        <div class="medicine-library-results" id="medicineResults" aria-live="polite"></div>
+        <div id="medicineEntryDetails" aria-live="polite"></div>
+    </section>
+
+    <section class="card medicine-comparison-card" aria-labelledby="comparisonTitle">
+        <div>
+            <p class="eyebrow">Side-by-side reference</p>
+            <h2 id="comparisonTitle">Compare medicines</h2>
+            <p>Compare approved library entries only. This does not determine which medicine is suitable for a person.</p>
+        </div>
+        <label for="medicineCompareSelect">Choose 2–4 medicines</label>
+        <select id="medicineCompareSelect" multiple size="4" aria-describedby="comparisonHint"></select>
+        <p id="comparisonHint" class="muted">Only currently reviewed medicine entries appear here.</p>
+        <button type="button" class="btn btn-secondary" id="compareMedicinesButton">Compare selected</button>
+        <p id="medicineCompareStatus" class="medicine-status" role="status" aria-live="polite"></p>
+        <div id="medicineCompareResults" class="medicine-comparison-results" aria-live="polite"></div>
+    </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/medicine-library.js') }}"></script>
+{% endblock %}

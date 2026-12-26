@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TeleCare — Patient Registration</title>
+  <link rel="stylesheet" href="register.css">
+</head>
+<body>
+  <main class="reg-wrapper">
+    <div class="reg-card">
+      <div class="logo">TeleCare</div>
+      <h2>Create your patient account</h2>
+      <p class="subtitle">Enter your details to register for TeleCare</p>
+
+      <form id="regForm" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input type="text" id="fullName" name="fullName" placeholder="Your full name" required>
+            <div class="error" id="nameError"></div>
+          </div>
+
+          <div class="field">
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" min="0" max="120" placeholder="e.g. 34" required>
+            <div class="error" id="ageError"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+              <option value="">Select</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+            </select>
+            <div class="error" id="genderError"></div>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" placeholder="0123456789" required>
+            <div class="error" id="phoneError"></div>
+          </div>
+        </div>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required>
+        <div class="error" id="emailError"></div>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="At least 6 characters" required minlength="6">
+        <div class="error" id="passwordError"></div>
+
+        <label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" name="confirm" placeholder="Repeat password" required>
+        <div class="error" id="confirmError"></div>
+
+        <button id="registerBtn" type="submit" disabled>Register</button>
+      </form>
+
+      <div class="help">
+        <a href="login.html">Already have an account? Log in</a>
+        <a href="index.html">Back to site</a>
+      </div>
+
+      <div id="message" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="register.js"></script>
+</body>
+</html>

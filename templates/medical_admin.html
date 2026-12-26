@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Review Medical Knowledge — TeleCare{% endblock %}
+
+{% block content %}
+<section class="medical-admin-page" data-csrf-token="{{ csrf_token }}">
+    <header class="page-heading medical-admin-heading">
+        <div>
+            <p class="eyebrow">Authorized medical administrator</p>
+            <h1>Knowledge review workspace</h1>
+            <p>Entries stay private as drafts until a reviewer checks the information and source references, then approves them.</p>
+        </div>
+        <form method="post" action="{{ url_for('medicine.admin_logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-secondary">Sign out</button>
+        </form>
+    </header>
+
+    <div class="medicine-safety-notice" role="note">
+        Approval means the cited source and entry were reviewed by an authorized administrator; it does not mean TeleCare has clinically validated every treatment for every country or patient.
+    </div>
+
+    <div class="medical-admin-layout">
+        <aside class="card medical-admin-queue">
+            <div class="medical-admin-queue-heading">
+                <h2>Entries</h2>
+                <button type="button" class="btn btn-secondary" id="newKnowledgeEntry">New draft</button>
+            </div>
+            <label for="knowledgeStatusFilter">Review status</label>
+            <select id="knowledgeStatusFilter">
+                <option value="">All</option>
+                <option value="draft">Draft</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Needs revision</option>
+                <option value="review_due">Review due (older than 1 year)</option>
+            </select>
+            <p id="adminListStatus" class="medicine-status" role="status"></p>
+            <div id="knowledgeEntryList" class="medical-admin-entry-list"></div>
+        </aside>
+
+        <section class="card medical-admin-editor">
+            <div class="medical-admin-editor-heading">
+                <div>
+                    <p class="eyebrow">Source-based content</p>
+                    <h2 id="knowledgeEditorTitle">Create a draft entry</h2>
+                </div>
+                <span id="knowledgeReviewState" class="knowledge-review-badge">Not saved</span>
+            </div>
+            <p id="adminEditorStatus" class="medicine-status" role="status" aria-live="polite"></p>
+            <form id="knowledgeEntryForm">
+                <div class="medicine-admin-form-grid">
+                    <label>
+                        Entry type
+                        <select id="knowledgeEntryType" required>
+                            <option value="medicine">Medicine</option>
+                            <option value="condition">Condition</option>
+                        </select>
+                    </label>
+                    <label>
+                        Category
+                        <select id="knowledgeCategory" required>
+                            {% for category in categories %}
+                            <option value="{{ category.slug }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="medicine-admin-full">
+                        Entry name
+                        <input id="knowledgeName" maxlength="180" required>
+                    </label>
+                </div>
+
+                <fieldset class="knowledge-fieldset" id="medicineKnowledgeFields">
+                    <legend>Medicine information</legend>
+                    <div class="knowledge-fields-grid">
+                        <label>Generic name <textarea data-knowledge-field="generic_name" rows="2"></textarea></label>
+                        <label>Brand names and market <textarea data-knowledge-field="brand_names" rows="2"></textarea></label>
+                        <label>Drug class <textarea data-knowledge-field="drug_class" rows="2"></textarea></label>
+                        <label>Common approved uses <textarea data-knowledge-field="common_uses" rows="3"></textarea></label>
+                        <label>How it works <textarea data-knowledge-field="mechanism" rows="3"></textarea></label>
+                        <label>Common side effects <textarea data-knowledge-field="common_side_effects" rows="3"></textarea></label>
+                        <label>Serious adverse effects <textarea data-knowledge-field="serious_adverse_effects" rows="3"></textarea></label>
+                        <label>Contraindications and precautions <textarea data-knowledge-field="contraindications" rows="3"></textarea></label>
+                        <label>Interactions <textarea data-knowledge-field="interactions" rows="3"></textarea></label>
+                        <label>Pregnancy and breastfeeding <textarea data-knowledge-field="pregnancy_breastfeeding" rows="3"></textarea></label>
+                        <label>Age-related restrictions <textarea data-knowledge-field="age_restrictions" rows="3"></textarea></label>
+                        <label>Prescription classification and market <textarea data-knowledge-field="prescription_classification" rows="3"></textarea></label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="knowledge-fieldset" id="conditionKnowledgeFields" hidden>
+                    <legend>Condition information</legend>
+                    <div class="knowledge-fields-grid">
+                        <label>Common symptoms <textarea data-knowledge-field="symptoms" rows="3"></textarea></label>
+                        <label>General explanation <textarea data-knowledge-field="explanation" rows="3"></textarea></label>
+                        <label>Possible treatment categories <textarea data-knowledge-field="treatment_categories" rows="3"></textarea></label>
+                        <label>Commonly used medicines (source-linked) <textarea data-knowledge-field="commonly_used_medicines" rows="3"></textarea></label>
+                        <label>Non-medication management <textarea data-knowledge-field="non_medication_management" rows="3"></textarea></label>
+                        <label>When to seek professional consultation <textarea data-knowledge-field="when_to_consult" rows="3"></textarea></label>
+                        <label>Emergency warning signs <textarea data-knowledge-field="emergency_warning_signs" rows="3"></textarea></label>
+                    </div>
+                </fieldset>
+
+                <label class="medicine-admin-full">
+                    Related search terms
+                    <textarea data-knowledge-field="related_terms" rows="2" placeholder="Separate search terms with semicolons"></textarea>
+                </label>
+
+                <fieldset class="knowledge-fieldset">
+                    <legend>Trusted references</legend>
+                    <p class="muted">Use direct, secure HTTPS source URLs. Do not mark an entry approved until the listed source and exact claims have been reviewed.</p>
+                    <div id="knowledgeSources"></div>
+                    <button type="button" class="btn btn-tertiary" id="addKnowledgeSource">Add source</button>
+                    <label class="verified-date-label">
+                        Information last verified on
+                        <input id="knowledgeVerifiedOn" type="date">
+                    </label>
+                </fieldset>
+
+                <label class="medicine-admin-full">
+                    Related reviewed entries
+                    <select id="knowledgeRelatedEntries" multiple size="4"></select>
+                </label>
+                <div class="medical-admin-actions">
+                    <button type="submit" class="btn btn-primary" id="saveKnowledgeEntry">Save as draft</button>
+                    <button type="button" class="btn btn-secondary" id="approveKnowledgeEntry" disabled>Approve reviewed entry</button>
+                    <button type="button" class="btn btn-tertiary" id="rejectKnowledgeEntry" disabled>Request revision</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/medical-admin.js') }}"></script>
+{% endblock %}

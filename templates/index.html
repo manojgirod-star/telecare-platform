@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}TeleCare — Care closer to home{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="home-title">
+    <div class="hero-content">
+        <p class="eyebrow">Rural-first care, built around you</p>
+        <h1 id="home-title">Care, closer to home.</h1>
+        <p>Get general health information, find care from doctors listed in TeleCare, and book only appointment times they have published.</p>
+        <div class="hero-buttons">
+            {% if session.user_id %}
+                {% if session.user_type == 'patient' %}
+                    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-primary">Go to patient dashboard</a>
+                {% elif session.user_type == 'doctor' %}
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary">Go to doctor dashboard</a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Create an account</a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">Sign in</a>
+            {% endif %}
+            <a href="#how-it-works" class="btn btn-tertiary">How TeleCare works</a>
+        </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+        <div class="care-illustration">
+            <svg viewBox="0 0 280 230" role="presentation">
+                <rect x="28" y="24" width="224" height="180" rx="28" fill="#fffefa"></rect>
+                <path d="M66 141h34l15-33 25 57 20-40 14 16h40" fill="none"
+                      stroke="#14776d" stroke-width="8" stroke-linecap="round"
+                      stroke-linejoin="round"></path>
+                <circle cx="140" cy="69" r="20" fill="#e5f2ee"></circle>
+                <path d="M140 57v24M128 69h24" stroke="#14776d" stroke-width="5"
+                      stroke-linecap="round"></path>
+            </svg>
+            <span>Care that connects</span>
+        </div>
+        <p class="hero-visual-caption">English · తెలుగు · Romanized Telugu</p>
+    </div>
+</section>
+
+<section class="emergency-notice" aria-labelledby="emergency-title">
+    <div>
+        <p class="eyebrow">Urgent symptoms?</p>
+        <h2 id="emergency-title">Get emergency help now</h2>
+        <p>For severe breathing difficulty, chest pain, stroke signs, unconsciousness or a severe allergic reaction, call emergency services. In India, call 112. Do not wait for a chatbot reply or routine appointment.</p>
+    </div>
+    <a class="emergency-call" href="tel:112" aria-label="Call 112 in India">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 3h3l2 5-2.2 1.7a15 15 0 0 0 4.5 4.5L16 12l5 2v3c0 1.1-.9 2-2 2C10.7 19 5 13.3 5 6c0-1.7.7-3 2-3Z"
+                  fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        Call 112
+    </a>
+</section>
+
+<section class="landing-section" id="about" aria-labelledby="about-title">
+    <div class="section-heading">
+        <p class="eyebrow">About TeleCare</p>
+        <h2 id="about-title">A simpler path to a real care connection</h2>
+        <p>TeleCare brings patient-reported concerns, doctor-published availability and appointment information into one place. It supports care decisions; it does not replace a clinician.</p>
+    </div>
+</section>
+
+<section class="landing-section" id="services" aria-labelledby="services-title">
+    <div class="section-heading">
+        <p class="eyebrow">Services</p>
+        <h2 id="services-title">Tools for the next step in care</h2>
+    </div>
+    <div class="service-container">
+        <article class="card service-card">
+            <span class="service-index" aria-hidden="true">01</span>
+            <h3>AI health companion</h3>
+            <p>Signed-in patients can describe symptoms in English, Telugu or Romanized Telugu and receive general information, follow-up questions and safety guidance.</p>
+            {% if session.user_type == 'patient' %}
+                <a href="{{ url_for('patient_dashboard') }}">Open patient dashboard</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Sign in to use the companion</a>
+            {% endif %}
+        </article>
+        <article class="card service-card">
+            <span class="service-index" aria-hidden="true">02</span>
+            <h3>Doctor appointments</h3>
+            <p>Browse doctors already in the TeleCare directory. Appointment choices are limited to future times published by the doctor.</p>
+            {% if session.user_type == 'patient' %}
+                <a href="{{ url_for('patient_dashboard') }}">View doctors and availability</a>
+            {% else %}
+                <a href="{{ url_for('register') }}">Register as a patient to book</a>
+            {% endif %}
+        </article>
+        <article class="card service-card">
+            <span class="service-index" aria-hidden="true">03</span>
+            <h3>Prescriptions</h3>
+            <p>Prescription entries attached to appointments can be viewed through the authenticated patient and doctor dashboards.</p>
+            {% if session.user_id %}
+                {% if session.user_type == 'patient' %}
+                    <a href="{{ url_for('patient_dashboard') }}">View patient records</a>
+                {% elif session.user_type == 'doctor' %}
+                    <a href="{{ url_for('doctor_dashboard') }}">Open doctor dashboard</a>
+                {% endif %}
+            {% else %}
+                <a href="{{ url_for('login') }}">Sign in to view records</a>
+            {% endif %}
+        </article>
+    </div>
+</section>
+
+<section class="landing-section how-it-works" id="how-it-works" aria-labelledby="how-title">
+    <div class="section-heading">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">From a health concern to a booked visit</h2>
+    </div>
+    <ol class="care-steps">
+        <li><span>1</span><div><h3>Create an account</h3><p>Register as a patient or doctor to access role-specific features.</p></div></li>
+        <li><span>2</span><div><h3>Share a concern</h3><p>Patients can use the AI companion for cautious general information, or contact a clinician directly.</p></div></li>
+        <li><span>3</span><div><h3>Choose a published slot</h3><p>Book a future appointment from the availability a doctor has actually shared.</p></div></li>
+    </ol>
+</section>
+
+<section class="community-panel" id="community-care" aria-labelledby="community-title">
+    <div class="section-heading">
+        <p class="eyebrow">Community Health Loop</p>
+        <h2 id="community-title">Care coordination, built on real milestones</h2>
+        <p>The planned loop connects patient concern, AI guidance, ASHA coordination, doctor matching, appointments, consultation and follow-up. The current build supports patient accounts, AI guidance, doctor availability, appointments and prescriptions.</p>
+    </div>
+    <p class="feature-status"><strong>Still in development:</strong> ASHA assignments, consent tracking, referrals, follow-up reminders and care-completion status are not live yet. TeleCare will not display these as completed until they are connected to saved records.</p>
+</section>
+
+<section class="landing-section help-section" id="help" aria-labelledby="help-title">
+    <div>
+        <p class="eyebrow">Help & contact</p>
+        <h2 id="help-title">Need help using TeleCare?</h2>
+        <p>Sign in to manage appointments or prescriptions. A support phone number or contact centre is not configured in this installation.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('login') }}">Sign in for account help</a>
+</section>
+{% endblock %}

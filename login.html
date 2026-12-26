@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeleCare — Login</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <main class="login-wrapper">
+        <div class="login-card">
+            <div class="logo">TeleCare</div>
+            <h2>Welcome back</h2>
+            <p class="subtitle">Sign in to your account to continue</p>
+
+            <form id="loginForm" novalidate>
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                <div class="error" id="emailError"></div>
+
+                <label for="password">Password</label>
+                <div class="password-field">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required minlength="6">
+                    <button type="button" id="togglePassword" aria-label="Show password">Show</button>
+                </div>
+                <div class="error" id="passwordError"></div>
+
+                <button id="loginBtn" type="submit" disabled>Log In</button>
+            </form>
+
+            <div class="separator">or</div>
+            <div class="help">
+                <a href="#">Forgot password?</a>
+                <a href="index.html">Back to site</a>
+            </div>
+
+            <div id="message" role="status" aria-live="polite"></div>
+        </div>
+    </main>
+
+    <script src="login.js"></script>
+</body>
+</html>

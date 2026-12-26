@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}TeleCare — Register{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2 data-i18n="createAccount">Create Account</h2>
+        <p class="subtitle" data-i18n="registerAs">Register as patient or doctor</p>
+
+        <form id="registerForm" method="POST">
+            <div class="form-group">
+                <label data-i18n="userType">User Type</label>
+                <select id="userType" name="userType" required onchange="updateFormFields()">
+                    <option value="patient" data-i18n="patient">Patient</option>
+                    <option value="doctor" data-i18n="doctor">Doctor</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="name" data-i18n="fullName">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Your full name" data-i18n-placeholder="namePlaceholder" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email" data-i18n="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" data-i18n-placeholder="emailPlaceholder" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone" data-i18n="phone">Phone</label>
+                <input type="tel" id="phone" name="phone" placeholder="1234567890" data-i18n-placeholder="phonePlaceholder" required>
+            </div>
+
+            <div id="patientFields" class="form-group">
+                <label for="age" data-i18n="age">Age</label>
+                <input type="number" id="age" name="age" min="0" max="120">
+                <label for="gender" data-i18n="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="" data-i18n="select">Select</option>
+                    <option value="male" data-i18n="male">Male</option>
+                    <option value="female" data-i18n="female">Female</option>
+                    <option value="other" data-i18n="other">Other</option>
+                </select>
+            </div>
+
+            <div id="doctorFields" class="form-group" style="display:none;">
+                <label for="specialty" data-i18n="specialty">Specialty</label>
+                <input type="text" id="specialty" name="specialty" placeholder="e.g. General Physician" data-i18n-placeholder="specialtyPlaceholder">
+            </div>
+
+            <div class="form-group">
+                <label for="password" data-i18n="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="At least 6 characters" data-i18n-placeholder="passwordPlaceholder" required minlength="6">
+            </div>
+
+            <button type="submit" class="btn btn-primary" data-i18n="register">Register</button>
+            <div id="message"></div>
+        </form>
+
+        <p class="auth-link"><span data-i18n="alreadyHaveAccount">Already have an account?</span> <a href="{{ url_for('login') }}" data-i18n="loginHere">Login here</a></p>
+    </div>
+</div>
+
+<script>
+function updateFormFields() {
+    const userType = document.getElementById('userType').value;
+    document.getElementById('patientFields').style.display = userType === 'patient' ? 'block' : 'none';
+    document.getElementById('doctorFields').style.display = userType === 'doctor' ? 'block' : 'none';
+}
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userType = document.getElementById('userType').value;
+    
+    const data = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        password: document.getElementById('password').value,
+        userType: userType
+    };
+
+    if (userType === 'patient') {
+        data.age = document.getElementById('age').value;
+        data.gender = document.getElementById('gender').value;
+    } else {
+        data.specialty = document.getElementById('specialty').value;
+    }
+
+    const res = await fetch('{{ url_for("register") }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    const msgEl = document.getElementById('message');
+    if (result.success) {
+        msgEl.innerHTML = `<p class="success">Registration successful! <a href="{{ url_for('login') }}">Login here</a></p>`;
+    } else {
+        msgEl.innerHTML = `<p class="error">${result.error}</p>`;
+    }
+});
+</script>
+{% endblock %}
